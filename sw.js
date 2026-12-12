@@ -2,7 +2,7 @@
  * 改版必做：SHELL 裡任何一支改了，CACHE 版本號就 +1，否則 iPad 上拿到的還是舊版。
  * push_deploy.js 有 gate 會擋（SHELL 檔案有變但版本沒往前 = 不准推）。
  */
-const CACHE = 'hsu-v3';
+const CACHE = 'hsu-v4';
 
 /* 頁面本體＋它載入的每一支本地檔，同進同出（離線要能打字）。
  * 這是「版本一致」的單位：install 時整批一起抓、一起換，
@@ -41,10 +41,12 @@ self.addEventListener('install', (e) => {
   );
 });
 
+// 同一個網域（garychiang23-creator.github.io）還有家裡其他網頁（行程、帳本、其他遊戲），
+// Cache Storage 是整個網域共用的：只刪自己的舊版，別人的快取不碰。
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('hsu-') && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
